@@ -1,0 +1,39 @@
+﻿# Flutter
+flutter-app/build/
+flutter-app/.dart_tool/
+flutter-app/.packages
+flutter-app/android/.gradle/
+flutter-app/android/app/build/
+
+# Spring Boot
+spring-boot-backend/build/
+spring-boot-backend/.gradle/
+spring-boot-backend/bin/
+
+# AI Service
+ai-service/.venv/
+ai-service/__pycache__/
+ai-service/.pytest_cache/
+ai-service/*.pyc
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+.local/
+spring-boot-backend/.gradle-cache/
+spring-boot-backend/.gradle-user-home/
+**/__pycache__/
+.env
+*.env.local
+flutter-app/android/app/google-services.json
+flutter-app/ios/Runner/GoogleService-Info.plist
+firebase-service-account*.json
+**/firebase-service-account*.json
+*.secret

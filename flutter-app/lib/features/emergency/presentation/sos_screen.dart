@@ -1,0 +1,185 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../../core/app_state.dart';
+import '../../../core/utils/location_service.dart';
+import '../data/emergency_repository.dart';
+import '../data/models/user_sos.dart';
+import '../data/spring_boot_emergency_repository.dart';
+
+class SosScreen extends StatefulWidget {
+  const SosScreen({super.key, this.repository, this.locationService});
+
+  final EmergencyRepository? repository;
+  final LocationService? locationService;
+
+  @override
+  State<SosScreen> createState() => _SosScreenState();
+}
+
+class _SosScreenState extends State<SosScreen> {
+  late final _locationService = widget.locationService ?? LocationService();
+  late final EmergencyRepository _repository =
+      widget.repository ?? SpringBootEmergencyRepository();
+  LocationResult? _location;
+  SosSubmissionResult? _submission;
+  bool _loading = false;
+  String? _error;
+  LocationPermissionStatus? _permission;
+
+  Future<void> _prepareSos() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+      _submission = null;
+      _permission = null;
+    });
+    final permission = await _locationService.checkAndRequestPermission();
+    if (permission != LocationPermissionStatus.granted) {
+      if (mounted) {
+        setState(() {
+          _loading = false;
+          _permission = permission;
+          _error = switch (permission) {
+            LocationPermissionStatus.serviceDisabled =>
+              'Location is turned off on your phone. Turn it on, then try again.',
+            LocationPermissionStatus.denied =>
+              'Allow Aasha to access your location when prompted, then try again.',
+            LocationPermissionStatus.deniedForever =>
+              'Location access is blocked. Allow location access for Aasha in app settings.',
+            _ => 'Unable to check location access. Please try again.',
+          };
+        });
+      }
+      return;
+    }
+    final location = await _locationService.getCurrentLocation();
+    if (!mounted) {
+      return;
+    }
+    if (location == null) {
+      setState(() {
+        _loading = false;
+        _error = 'Could not get your current location.';
+      });
+      return;
+    }
+    setState(() {
+      _location = location;
+      _loading = false;
+    });
+    if (mounted) _showConfirmation();
+  }
+
+  Future<void> _showConfirmation() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Send emergency SOS?'),
+        content: Text(
+          'Your location (${_location!.latitude.toStringAsFixed(6)}, ${_location!.longitude.toStringAsFixed(6)}) will be prepared for emergency responders. Accuracy: ${_location!.accuracy.toStringAsFixed(0)} m.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('CANCEL'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('SEND SOS'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) await _submitSos();
+  }
+
+  Future<void> _submitSos() async {
+    final location = _location!;
+    final appState = context.read<AppState>();
+    final sos = UserSos(
+      id: DateTime.now().microsecondsSinceEpoch.toString(),
+      userId: appState.uid,
+      latitude: location.latitude,
+      longitude: location.longitude,
+      accuracy: location.accuracy,
+      createdAt: DateTime.now(),
+      status: UserSosStatus.pending,
+    );
+    setState(() => _loading = true);
+    final submission = await _repository.submitSos(sos);
+    if (!mounted) return;
+    setState(() {
+      _submission = submission;
+      _loading = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final submission = _submission;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Emergency SOS')),
+      body: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Icon(Icons.sos, size: 72, color: Colors.red),
+            const SizedBox(height: 12),
+            Text(
+              submission == null
+                  ? 'Need immediate help?'
+                  : submission.state == SosDeliveryState.submitted
+                  ? 'SOS SENT'
+                  : submission.state == SosDeliveryState.failed
+                  ? 'SOS NOT SENT'
+                  : 'SOS REQUEST SAVED',
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              submission?.message ??
+                  'Your current location will be shared with emergency responders after you confirm.',
+              textAlign: TextAlign.center,
+            ),
+            if (_error != null) ...[
+              const SizedBox(height: 16),
+              Text(
+                _error!,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Colors.red),
+              ),
+              if (_permission == LocationPermissionStatus.serviceDisabled)
+                TextButton(
+                  onPressed: _locationService.openLocationSettings,
+                  child: const Text('Turn on location'),
+                ),
+              if (_permission == LocationPermissionStatus.deniedForever)
+                TextButton(
+                  onPressed: _locationService.openAppSettings,
+                  child: const Text('Open app settings'),
+                ),
+            ],
+            const Spacer(),
+            FilledButton.icon(
+              onPressed: _loading ||
+                      (submission != null && submission.state != SosDeliveryState.failed)
+                  ? null
+                  : _prepareSos,
+              icon: const Icon(Icons.sos),
+              label: Text(_loading ? 'PREPARING...' : 'SEND SOS'),
+            ),
+            const SizedBox(height: 12),
+            const Text(
+              'SOS is separate from government emergency alerts.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.blueGrey, fontSize: 12),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

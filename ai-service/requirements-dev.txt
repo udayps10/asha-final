@@ -1,0 +1,3 @@
+-r requirements.txt
+# The legacy storage adapter is covered by tests but is not used in production.
+cloudinary>=1.40,<2
