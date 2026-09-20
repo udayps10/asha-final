@@ -20,7 +20,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest({ApiController.class, PublicController.class})
-@Import({SecurityConfig.class, CampManagementService.class})
+@Import({SecurityConfig.class, CampManagementService.class, RecordManagementService.class})
 class CampManagementTest {
     @Autowired MockMvc mvc;
     @MockBean CampRepository camps;
@@ -115,5 +115,20 @@ class CampManagementTest {
             mvc.perform(post("/api/sync/" + type).contentType(MediaType.APPLICATION_JSON).content("[]"))
                 .andExpect(status().isForbidden());
         }
+    }
+
+    @Test @WithMockUser(roles="OFFICIAL") void bulkCampSyncPreservesLegacyCapacityAndOfflineIds() throws Exception {
+        when(camps.findById("camp-a")).thenReturn(Optional.of(camp()));
+        mvc.perform(post("/api/sync/camps").contentType(MediaType.APPLICATION_JSON)
+            .content("[{\"id\":\"camp-a\",\"name\":\"Updated\"},{\"name\":\"New\",\"maximumCapacity\":10,\"currentOccupancy\":3}]"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.synced").value(2));
+        verify(camps).save(argThat(c -> "camp-a".equals(c.getId()) && Integer.valueOf(100).equals(c.getMaximumCapacity())));
+        verify(camps).save(argThat(c -> "New".equals(c.getName()) && c.getId() != null));
+    }
+
+    @Test @WithMockUser(roles="OFFICIAL") void deletionKeepsRequestedTextResponse() throws Exception {
+        mvc.perform(delete("/api/camps/camp-a")).andExpect(status().isOk())
+            .andExpect(content().string("Camp deleted successfully"));
+        verify(camps).deleteById("camp-a");
     }
 }

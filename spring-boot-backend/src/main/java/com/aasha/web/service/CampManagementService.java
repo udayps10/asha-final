@@ -1,6 +1,9 @@
 package com.aasha.web.service;
 
 import java.util.UUID;
+import java.util.List;
+import com.aasha.web.dto.PublicCampResponse;
+import org.springframework.transaction.annotation.Transactional;
 import com.aasha.web.entity.Camp;
 import com.aasha.web.repository.CampRepository;
 import org.springframework.http.HttpStatus;
@@ -13,6 +16,24 @@ public class CampManagementService {
 
     public CampManagementService(CampRepository campRepository) {
         this.campRepository = campRepository;
+    }
+
+    public List<Camp> listCamps() {
+        return campRepository.findAll();
+    }
+
+    public List<PublicCampResponse> listActiveCamps() {
+        return campRepository.findByActiveTrue().stream().map(PublicCampResponse::from).toList();
+    }
+
+    @Transactional
+    public int syncCamps(List<Camp> camps) {
+        for (Camp camp : camps) {
+            String id = camp.getId();
+            if (id == null || id.isEmpty()) id = UUID.randomUUID().toString();
+            updateCamp(id, camp);
+        }
+        return camps.size();
     }
 
     public Camp createCamp(Camp camp) {
