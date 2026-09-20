@@ -4,7 +4,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
 
-/** Authorization for government emergency-alert management only. */
+/** Authorization for Head Official alert and incident management. */
 @Component("headOfficialAuthorization")
 public class HeadOfficialAuthorization {
     private final String configuredEmail;
