@@ -11,7 +11,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
+@org.springframework.transaction.annotation.Transactional
 public class CampManagementService {
+    @org.springframework.beans.factory.annotation.Autowired
+    private ActivityLogService activity;
     private final CampRepository campRepository;
 
     public CampManagementService(CampRepository campRepository) {
@@ -39,7 +42,9 @@ public class CampManagementService {
     public Camp createCamp(Camp camp) {
         camp.setId(UUID.randomUUID().toString());
         validateCampCapacity(camp);
-        return campRepository.save(camp);
+        Camp saved = campRepository.save(camp);
+        activity.record("SAVE_CAMP", "CAMP", saved.getId());
+        return saved;
     }
 
     public Camp updateCamp(String id, Camp camp) {
@@ -52,11 +57,14 @@ public class CampManagementService {
             camp.setCreatedAt(existing.getCreatedAt());
         });
         validateCampCapacity(camp);
-        return campRepository.save(camp);
+        Camp saved = campRepository.save(camp);
+        activity.record("SAVE_CAMP", "CAMP", saved.getId());
+        return saved;
     }
 
     public void deleteCamp(String id) {
         campRepository.deleteById(id);
+        activity.record("DELETE_CAMP", "CAMP", id);
     }
 
     private void validateCampCapacity(Camp camp) {

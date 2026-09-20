@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aasha | Official workspace</title>
+<meta name="csrf-token" th:content="${_csrf.token}"><meta name="csrf-header" th:content="${_csrf.headerName}">
+<link rel="stylesheet" href="/css/official.css"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script defer src="/js/official.js"></script>
+</head>
+<body th:attr="data-head=${headOfficial},data-account=${account}">
+<a class="skip" href="#main">Skip to content</a>
+<aside><a class="brand" href="/official/dashboard"><span class="brand-icon">A</span>Aasha<span class="brand-sub">OFFICIAL WORKSPACE</span></a>
+<p class="nav-label">OPERATIONS</p><nav id="navigation" aria-label="Official navigation"></nav>
+<div class="side-bottom"><span class="live-dot"></span> Shared operations workspace<p>One source of information.<br>Every person matters.</p><a href="/">Citizen website ↗</a></div></aside>
+<div class="shell"><header><span class="workspace-label">DISASTER RESPONSE / <b id="breadcrumb">OVERVIEW</b></span><div class="account"><span th:text="${headOfficial} ? 'Head Official' : 'Official'">Official</span><form th:action="@{/logout}" method="post"><button class="quiet" type="submit">Sign out</button></form></div></header>
+<main id="main"><div class="page-heading"><div><p class="eyebrow" id="eyebrow">OPERATIONAL OVERVIEW</p><h1 id="title">Every update counts.</h1><p id="subtitle">A clear view of your camps, people and response.</p></div><button id="refresh" class="secondary">↻ Refresh</button></div>
+<div id="notice" role="status" aria-live="polite" hidden></div>
+<section id="content" aria-live="polite"></section>
+<footer>AA SHA · DISASTER RESPONSE <span id="updated">Connected to your shared backend</span></footer></main></div>
+<dialog id="editor"><form id="edit-form"><div class="dialog-heading"><h2 id="edit-title">Edit</h2><button type="button" id="close-dialog" class="quiet" aria-label="Close dialog">✕</button></div><div id="fields" class="fields"></div><p id="form-error" role="alert"></p><div class="dialog-actions"><button type="button" id="cancel-dialog" class="secondary">Cancel</button><button id="save-button" type="submit">Save changes</button></div></form></dialog>
+</body></html>

@@ -57,7 +57,7 @@ public class SecurityConfig {
             return new User(
                 user.getEmail(),
                 user.getPasswordHash(),
-                !("official".equalsIgnoreCase(user.getRole()) && !Boolean.TRUE.equals(user.getApproved())),
+                user.isEnabled() && !("official".equalsIgnoreCase(user.getRole()) && !Boolean.TRUE.equals(user.getApproved())),
                 true, true, true,
                 List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().toUpperCase()))
             );
@@ -69,7 +69,14 @@ public class SecurityConfig {
         http
             .csrf(csrf -> csrf
                 .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
-                .ignoringRequestMatchers("/api/**")
+                .ignoringRequestMatchers(request -> {
+                    if (!request.getRequestURI().startsWith(request.getContextPath() + "/api/")) return false;
+                    String header = request.getHeader("Authorization");
+                    // Browser sessions require CSRF tokens; mobile bearer requests do not use cookies.
+                    return (header != null && header.startsWith("Bearer "))
+                            || request.getSession(false) == null
+                            || request.getSession(false).getAttribute("aashaUid") == null;
+                })
             )
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/css/**", "/js/**", "/images/**", "/login", "/register", "/health", "/error").permitAll()
@@ -92,7 +99,12 @@ public class SecurityConfig {
                 .loginPage("/login")
                 .loginProcessingUrl("/login")
                 .usernameParameter("email")
-                .defaultSuccessUrl("/", true)
+                .successHandler((request, response, authentication) -> {
+                    AppUser user = userRepo.findByEmail(authentication.getName()).orElseThrow();
+                    request.getSession().setAttribute("aashaUid", user.getUid());
+                    request.getSession().setAttribute("aashaAccessVersion", user.getAccessVersion());
+                    response.sendRedirect(request.getContextPath() + ("official".equalsIgnoreCase(user.getRole()) ? "/official/dashboard" : "/"));
+                })
                 .failureUrl("/login?error")
                 .permitAll()
             )

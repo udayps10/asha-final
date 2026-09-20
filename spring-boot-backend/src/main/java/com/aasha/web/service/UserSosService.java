@@ -10,7 +10,10 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 @Service
+@org.springframework.transaction.annotation.Transactional
 public class UserSosService {
+    @org.springframework.beans.factory.annotation.Autowired
+    private ActivityLogService activity;
     @Autowired
     private UserRepository userRepository;
     private final UserSosRepository repository;
@@ -27,7 +30,7 @@ public class UserSosService {
                         new IllegalArgumentException("Officer not found"));
 
         if (!"official".equalsIgnoreCase(officer.getRole())
-                || !Boolean.TRUE.equals(officer.getApproved())) {
+                || !Boolean.TRUE.equals(officer.getApproved()) || !officer.isEnabled()) {
             throw new IllegalArgumentException(
                     "Select an approved official"
             );
@@ -42,7 +45,9 @@ public class UserSosService {
 
         sos.setAssignedOfficerUid(officer.getUid());
 
-        return SosResponse.from(repository.save(sos));
+        UserSos saved = repository.save(sos);
+        activity.record("ASSIGN_SOS", "SOS", saved.getId());
+        return SosResponse.from(saved);
     }
     public UserSosService(UserSosRepository repository) {
         this.repository = repository;
@@ -67,7 +72,9 @@ public class UserSosService {
         sos.setMessage(request.getMessage());
         sos.setCreatedAt(request.getCreatedAt());
         sos.setStatus("RECEIVED");
-        return SosResponse.from(repository.save(sos));
+        UserSos saved = repository.save(sos);
+        activity.record("SAVE_SOS_" + saved.getStatus(), "SOS", saved.getId());
+        return SosResponse.from(saved);
     }
 
     public List<SosResponse> all() {
@@ -98,8 +105,14 @@ public class UserSosService {
             throw new IllegalArgumentException(
                     "Invalid SOS status transition: " + sos.getStatus() + " -> " + next);
         }
+        var now = java.time.LocalDateTime.now();
+        if ("ACKNOWLEDGED".equals(next)) sos.setAcknowledgedAt(now);
+        if ("RESOLVED".equals(next)) sos.setResolvedAt(now);
+        if ("CANCELLED".equals(next)) sos.setCancelledAt(now);
         sos.setStatus(next);
-        return SosResponse.from(repository.save(sos));
+        UserSos saved = repository.save(sos);
+        activity.record("SAVE_SOS_" + saved.getStatus(), "SOS", saved.getId());
+        return SosResponse.from(saved);
     }
 
     private boolean isAllowedTransition(String current, String next) {

@@ -23,6 +23,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Import({SecurityConfig.class, CampManagementService.class, RecordManagementService.class})
 class CampManagementTest {
     @Autowired MockMvc mvc;
+    @MockBean ActivityLogService activity;
     @MockBean CampRepository camps;
     @MockBean NormalRecordRepository normalRecords;
     @MockBean CriticalRecordRepository criticalRecords;
@@ -118,6 +119,7 @@ class CampManagementTest {
     }
 
     @Test @WithMockUser(roles="OFFICIAL") void bulkCampSyncPreservesLegacyCapacityAndOfflineIds() throws Exception {
+        when(camps.save(any())).thenAnswer(i -> i.getArgument(0));
         when(camps.findById("camp-a")).thenReturn(Optional.of(camp()));
         mvc.perform(post("/api/sync/camps").contentType(MediaType.APPLICATION_JSON)
             .content("[{\"id\":\"camp-a\",\"name\":\"Updated\"},{\"name\":\"New\",\"maximumCapacity\":10,\"currentOccupancy\":3}]"))

@@ -10,4 +10,5 @@ import java.util.Optional;
 public interface UserRepository extends JpaRepository<AppUser, String> {
     Optional<AppUser> findByEmail(String email);
     boolean existsByEmail(String email);
+    java.util.List<com.aasha.web.entity.AppUser> findByRoleIgnoreCaseOrderByNameAsc(String role);
 }

@@ -20,6 +20,8 @@ class AlertServiceTest {
     @Mock AlertRepository repository;
     @Mock FcmNotificationService notifications;
     @Mock IncidentService incidents;
+    @Mock ActivityLogService activity;
+    @org.junit.jupiter.api.BeforeEach void injectAudit() { org.springframework.test.util.ReflectionTestUtils.setField(service,"activity",activity); }
     @InjectMocks AlertService service;
 
     @Test

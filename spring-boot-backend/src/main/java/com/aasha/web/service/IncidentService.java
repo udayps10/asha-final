@@ -15,7 +15,10 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@org.springframework.transaction.annotation.Transactional
 public class IncidentService {
+    @org.springframework.beans.factory.annotation.Autowired
+    private ActivityLogService activity;
     private final IncidentRepository repository;
 
     public IncidentService(IncidentRepository repository) { this.repository = repository; }
@@ -47,7 +50,9 @@ public class IncidentService {
         incident.setRadiusKm(zoneRadii.greenKm());
         incident.setSeverity(request.getSeverity());
         incident.setCreatedBy(creator);
-        return repository.save(incident);
+        Incident saved = repository.save(incident);
+        activity.record("CREATE_FROM_ALERT", "INCIDENT", saved.getId());
+        return saved;
     }
     public List<IncidentResponse> allIncidents() {
         List<IncidentResponse> result = new ArrayList<>();
@@ -74,7 +79,9 @@ public class IncidentService {
         incident.setCreatedBy(creator);
         incident.setActive(true);
         incident.setSearchable(true);
-        return IncidentResponse.from(repository.save(incident));
+        Incident saved = repository.save(incident);
+        activity.record("SAVE_INCIDENT", "INCIDENT", saved.getId());
+        return IncidentResponse.from(saved);
     }
 
     @Transactional
@@ -82,7 +89,9 @@ public class IncidentService {
         validateIncident(request);
         Incident incident = findForManagement(id);
         copyDetails(request, incident);
-        return IncidentResponse.from(repository.save(incident));
+        Incident saved = repository.save(incident);
+        activity.record("SAVE_INCIDENT", "INCIDENT", saved.getId());
+        return IncidentResponse.from(saved);
     }
 
     @Transactional
@@ -90,7 +99,9 @@ public class IncidentService {
         Incident incident = findForManagement(id);
         incident.setActive(active);
         incident.setSearchable(active);
-        return IncidentResponse.from(repository.save(incident));
+        Incident saved = repository.save(incident);
+        activity.record("SAVE_INCIDENT", "INCIDENT", saved.getId());
+        return IncidentResponse.from(saved);
     }
 
     private Incident findForManagement(String id) {

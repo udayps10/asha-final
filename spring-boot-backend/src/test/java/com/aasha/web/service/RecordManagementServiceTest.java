@@ -16,6 +16,8 @@ class RecordManagementServiceTest {
     CampRepository camps = mock(CampRepository.class);
     RecordManagementService service = new RecordManagementService(normal, critical, notifications, incidents, camps);
 
+    @org.junit.jupiter.api.BeforeEach void injectAudit() { when(normal.save(any())).thenAnswer(i -> i.getArgument(0)); when(critical.save(any())).thenAnswer(i -> i.getArgument(0)); org.springframework.test.util.ReflectionTestUtils.setField(service,"activity", mock(ActivityLogService.class)); }
+
     @Test void creationValidatesIncidentAndNotifiesForBothRecordTypes() {
         when(normal.save(any())).thenAnswer(i -> i.getArgument(0));
         when(critical.save(any())).thenAnswer(i -> i.getArgument(0));

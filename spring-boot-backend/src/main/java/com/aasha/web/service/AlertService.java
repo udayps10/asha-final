@@ -13,7 +13,10 @@ import java.util.List;
 import java.util.Comparator;
 
 @Service
+@org.springframework.transaction.annotation.Transactional
 public class AlertService {
+    @org.springframework.beans.factory.annotation.Autowired
+    private ActivityLogService activity;
     private static final Logger log = LoggerFactory.getLogger(AlertService.class);
     private final AlertRepository repository;
     private final FcmNotificationService notifications;
@@ -58,7 +61,9 @@ public class AlertService {
         alert.setLatitude(request.getLatitude());
         alert.setLongitude(request.getLongitude());
         alert.setActive(request.getActive() == null || request.getActive());
-        return AlertResponse.from(repository.save(alert), incident.getSeverity());
+        Alert saved = repository.save(alert);
+        activity.record("CREATE_ALERT", "ALERT", saved.getId().toString());
+        return AlertResponse.from(saved, incident.getSeverity());
     }
 
     public AlertResponse setActive(Long id, boolean active) {
@@ -66,6 +71,7 @@ public class AlertService {
                 .orElseThrow(() -> new AlertNotFoundException(id));
         alert.setActive(active);
         var saved = repository.save(alert);
+        activity.record(active ? "ACTIVATE_ALERT" : "DEACTIVATE_ALERT", "ALERT", saved.getId().toString());
         if (active && notifications != null) notifications.dispatch(saved);
         log.info("[ALERT-DEBUG] alert_id={} action={} database_status={}",
                 id, active ? "ACTIVATE" : "DEACTIVATE", active ? "ACTIVE" : "INACTIVE");
@@ -88,7 +94,9 @@ public class AlertService {
         alert.setLatitude(request.getLatitude());
         alert.setLongitude(request.getLongitude());
         if (request.getActive() != null) alert.setActive(request.getActive());
-        return AlertResponse.from(repository.save(alert), alert.getSeverity());
+        Alert saved = repository.save(alert);
+        activity.record("UPDATE_ALERT", "ALERT", saved.getId().toString());
+        return AlertResponse.from(saved, alert.getSeverity());
     }
 
     private void validateLocation(AlertRequest request) {

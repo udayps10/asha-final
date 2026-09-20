@@ -1,0 +1,13 @@
+ALTER TABLE users ADD COLUMN enabled BOOLEAN NOT NULL DEFAULT TRUE;
+ALTER TABLE users ADD COLUMN access_version INT NOT NULL DEFAULT 0;
+ALTER TABLE user_sos ADD COLUMN acknowledged_at DATETIME(6) NULL,
+ ADD COLUMN resolved_at DATETIME(6) NULL, ADD COLUMN cancelled_at DATETIME(6) NULL;
+CREATE TABLE activity_logs (
+ id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ actor VARCHAR(255) NOT NULL,
+ action VARCHAR(80) NOT NULL,
+ entity_type VARCHAR(50) NOT NULL,
+ entity_id VARCHAR(128) NOT NULL,
+ created_at DATETIME(6) NOT NULL,
+ INDEX idx_activity_created (created_at)
+);

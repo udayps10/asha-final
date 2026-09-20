@@ -27,6 +27,14 @@ public class AppUser {
     private String role = "user";
 
     private Boolean approved = true;
+    @Column(nullable = false)
+    private boolean enabled = true;
+    @Column(name = "access_version", nullable = false)
+    private int accessVersion;
+    public boolean isEnabled() { return enabled; }
+    public void setEnabled(boolean enabled) { this.enabled = enabled; }
+    public int getAccessVersion() { return accessVersion; }
+    public void setAccessVersion(int value) { accessVersion = value; }
 
     private String organization;
 

@@ -13,11 +13,12 @@ public record SosResponse(
         String status,
         LocalDateTime createdAt,
         LocalDateTime receivedAt,
-        LocalDateTime updatedAt, String assignedOfficerUid
+        LocalDateTime updatedAt, String assignedOfficerUid,
+        LocalDateTime acknowledgedAt, LocalDateTime resolvedAt, LocalDateTime cancelledAt
 ) {
     public static SosResponse from(UserSos sos) {
         return new SosResponse(sos.getId(), sos.getUserUid(), sos.getLatitude(),
                 sos.getLongitude(), sos.getAccuracy(), sos.getMessage(), sos.getStatus(),
-                sos.getCreatedAt(), sos.getReceivedAt(), sos.getUpdatedAt(), sos.getAssignedOfficerUid());
+                sos.getCreatedAt(), sos.getReceivedAt(), sos.getUpdatedAt(), sos.getAssignedOfficerUid(), sos.getAcknowledgedAt(), sos.getResolvedAt(), sos.getCancelledAt());
     }
 }

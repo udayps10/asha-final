@@ -28,6 +28,17 @@ public class NotificationService {
     }
 
     public void onNewRecordCreated(String recordId, String recordType, String name, Integer age, String campName, String officerName, String officerContact) {
+        if (org.springframework.transaction.support.TransactionSynchronizationManager.isActualTransactionActive()) {
+            org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(
+                new org.springframework.transaction.support.TransactionSynchronization() {
+                    @Override public void afterCommit() { sendNewRecord(recordId, recordType, name, age, campName, officerName, officerContact); }
+                });
+            return;
+        }
+        sendNewRecord(recordId, recordType, name, age, campName, officerName, officerContact);
+    }
+
+    private void sendNewRecord(String recordId, String recordType, String name, Integer age, String campName, String officerName, String officerContact) {
         if (n8nWebhookUrl == null || n8nWebhookUrl.isEmpty()) {
             log.info("n8n webhook URL not configured, skipping notification");
             return;

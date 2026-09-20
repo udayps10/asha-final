@@ -19,6 +19,7 @@ public class HeadOfficialAuthorization {
             return false;
         }
 
+        if (authentication.getAuthorities().stream().noneMatch(a -> "ROLE_OFFICIAL".equals(a.getAuthority()))) return false;
         // JwtAuthFilter stores the verified JWT email in details. Do not read
         // an email from an alert request body or any client-supplied field.
         Object details = authentication.getDetails();

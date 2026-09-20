@@ -43,7 +43,7 @@ public class AuthController {
         user.setApproved(true);
         userRepo.save(user);
 
-        String token = jwtService.generateToken(user.getUid(), user.getEmail(), user.getRole());
+        String token = jwtService.generateToken(user.getUid(), user.getEmail(), user.getRole(), user.getAccessVersion());
         return ResponseEntity.ok(new AuthResponse(token, user.getUid(), user.getName(), user.getEmail(), user.getRole(), user.getApproved()));
     }
 
@@ -56,11 +56,13 @@ public class AuthController {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password");
         }
 
+        if (!user.isEnabled()) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Account disabled");
+
         if ("official".equals(user.getRole()) && !Boolean.TRUE.equals(user.getApproved())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Account pending approval");
         }
 
-        String token = jwtService.generateToken(user.getUid(), user.getEmail(), user.getRole());
+        String token = jwtService.generateToken(user.getUid(), user.getEmail(), user.getRole(), user.getAccessVersion());
         return ResponseEntity.ok(new AuthResponse(token, user.getUid(), user.getName(), user.getEmail(), user.getRole(), user.getApproved()));
     }
 

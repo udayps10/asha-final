@@ -23,6 +23,7 @@ import static org.springframework.http.MediaType.APPLICATION_JSON;
 @Import({SecurityConfig.class, HeadOfficialAuthorization.class, IncidentService.class})
 class IncidentManagementTest {
     @Autowired MockMvc mvc;
+    @MockBean ActivityLogService activity;
     @MockBean IncidentRepository incidents;
     @MockBean UserRepository users;
     @MockBean JwtService jwt;

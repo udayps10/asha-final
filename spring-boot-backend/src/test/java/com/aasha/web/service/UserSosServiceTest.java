@@ -20,6 +20,8 @@ import static org.mockito.Mockito.when;
 class UserSosServiceTest {
     @Mock UserSosRepository repository;
     @Mock com.aasha.web.repository.UserRepository userRepository;
+    @Mock ActivityLogService activity;
+    @org.junit.jupiter.api.BeforeEach void injectAudit() { org.springframework.test.util.ReflectionTestUtils.setField(service,"activity",activity); }
     @InjectMocks UserSosService service;
 
     @org.junit.jupiter.api.BeforeEach
@@ -132,4 +134,13 @@ class UserSosServiceTest {
         assertThrows(IllegalArgumentException.class, () -> service.assignOfficer("sos-1", null));
         org.mockito.Mockito.verifyNoInteractions(repository, userRepository);
     }
+
+ @Test void statusChangesRecordTimes() {
+  UserSos sos=saved("owner");sos.setStatus("RECEIVED");when(repository.findById("sos-1")).thenReturn(Optional.of(sos));
+  when(repository.save(any())).thenAnswer(i->i.getArgument(0));
+  var request=new com.aasha.web.dto.SosStatusRequest();request.setStatus("ACKNOWLEDGED");
+  var acknowledged=service.updateStatus("sos-1",request);org.junit.jupiter.api.Assertions.assertNotNull(acknowledged.acknowledgedAt());
+  request.setStatus("RESOLVED");var resolved=service.updateStatus("sos-1",request);
+  org.junit.jupiter.api.Assertions.assertNotNull(resolved.resolvedAt());assertEquals(acknowledged.acknowledgedAt(),resolved.acknowledgedAt());
+ }
 }

@@ -117,7 +117,7 @@ class UserSosControllerTest {
     private SosResponse response() {
         return new SosResponse("sos-1", "user-1", 19.1, 72.9, 8.0,
                 "Need help", "RECEIVED", LocalDateTime.now(), LocalDateTime.now(),
-                LocalDateTime.now(), null);
+                LocalDateTime.now(), null, null, null, null);
     }
 
     private String validJson() {

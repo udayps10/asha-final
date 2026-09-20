@@ -15,7 +15,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
+@org.springframework.transaction.annotation.Transactional
 public class RecordManagementService {
+    @org.springframework.beans.factory.annotation.Autowired
+    private ActivityLogService activity;
     private final NormalRecordRepository normalRepo;
     private final CriticalRecordRepository criticalRepo;
     private final NotificationService notificationService;
@@ -46,6 +49,7 @@ public class RecordManagementService {
         validateNormal(record);
         record.setId(UUID.randomUUID().toString());
         NormalRecord saved = normalRepo.save(record);
+        activity.record("CREATE_RECORD", "NORMAL", saved.getId());
 
         notificationService.onNewRecordCreated(
             saved.getId(), "NORMAL", saved.getName(), saved.getAge(),
@@ -66,7 +70,9 @@ public class RecordManagementService {
             requireIncident(record.getIncidentId());
         }
         validateNormal(record);
-        return normalRepo.save(record);
+        NormalRecord saved = normalRepo.save(record);
+        activity.record("SAVE_RECORD", "NORMAL", saved.getId());
+        return saved;
     }
 
     public boolean updateNormalStatus(String id, String status) {
@@ -75,11 +81,13 @@ public class RecordManagementService {
         NormalRecord r = record.get();
         r.setStatus(validateStatus(status, NORMAL_STATUSES));
         normalRepo.save(r);
+        activity.record("STATUS_" + status, "NORMAL", id);
         return true;
     }
 
     public void deleteNormalRecord(String id) {
         normalRepo.deleteById(id);
+        activity.record("DELETE_RECORD", "NORMAL", id);
     }
 
     // ==================== CRITICAL RECORDS ====================
@@ -97,6 +105,7 @@ public class RecordManagementService {
         validateCritical(record);
         record.setId(UUID.randomUUID().toString());
         CriticalRecord saved = criticalRepo.save(record);
+        activity.record("CREATE_RECORD", "CRITICAL", saved.getId());
 
         notificationService.onNewRecordCreated(
             saved.getId(), "CRITICAL", saved.getName(), saved.getAge(),
@@ -117,7 +126,9 @@ public class RecordManagementService {
             requireIncident(record.getIncidentId());
         }
         validateCritical(record);
-        return criticalRepo.save(record);
+        CriticalRecord saved = criticalRepo.save(record);
+        activity.record("SAVE_RECORD", "CRITICAL", saved.getId());
+        return saved;
     }
 
     public boolean updateCriticalStatus(String id, String status) {
@@ -126,11 +137,13 @@ public class RecordManagementService {
         CriticalRecord r = record.get();
         r.setStatus(validateStatus(status, CRITICAL_STATUSES));
         criticalRepo.save(r);
+        activity.record("STATUS_" + status, "CRITICAL", id);
         return true;
     }
 
     public void deleteCriticalRecord(String id) {
         criticalRepo.deleteById(id);
+        activity.record("DELETE_RECORD", "CRITICAL", id);
     }
 
     @Transactional

@@ -22,6 +22,10 @@ public class JwtService {
     }
 
     public String generateToken(String uid, String email, String role) {
+        return generateToken(uid, email, role, 0);
+    }
+
+    public String generateToken(String uid, String email, String role, int accessVersion) {
         Date now = new Date();
         Date expiry = new Date(now.getTime() + expirationMs);
 
@@ -29,6 +33,7 @@ public class JwtService {
                 .subject(uid)
                 .claim("email", email)
                 .claim("role", role)
+                .claim("accessVersion", accessVersion)
                 .issuedAt(now)
                 .expiration(expiry)
                 .signWith(key)

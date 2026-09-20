@@ -49,7 +49,7 @@ class AuthControllerTest {
     @Test void validLoginStillIssuesToken() throws Exception {
         when(users.findByEmail("test@example.test")).thenReturn(Optional.of(user()));
         when(passwords.matches("password", "hash")).thenReturn(true);
-        when(jwt.generateToken("test-id", "test@example.test", "user")).thenReturn("test-token");
+        when(jwt.generateToken("test-id", "test@example.test", "user", 0)).thenReturn("test-token");
         mvc.perform(post("/api/auth/login").accept(APPLICATION_JSON).contentType(APPLICATION_JSON).content(login))
             .andExpect(status().isOk()).andExpect(jsonPath("$.token").value("test-token"));
     }

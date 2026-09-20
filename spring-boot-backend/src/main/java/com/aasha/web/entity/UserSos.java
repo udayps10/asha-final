@@ -30,6 +30,19 @@ public class UserSos {
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
+    @Column(name = "acknowledged_at")
+    private LocalDateTime acknowledgedAt;
+    @Column(name = "resolved_at")
+    private LocalDateTime resolvedAt;
+    @Column(name = "cancelled_at")
+    private LocalDateTime cancelledAt;
+    public LocalDateTime getAcknowledgedAt() { return acknowledgedAt; }
+    public void setAcknowledgedAt(LocalDateTime value) { acknowledgedAt = value; }
+    public LocalDateTime getResolvedAt() { return resolvedAt; }
+    public void setResolvedAt(LocalDateTime value) { resolvedAt = value; }
+    public LocalDateTime getCancelledAt() { return cancelledAt; }
+    public void setCancelledAt(LocalDateTime value) { cancelledAt = value; }
+
     @PrePersist
     protected void onCreate() {
         if (status == null || status.isBlank()) status = "RECEIVED";
