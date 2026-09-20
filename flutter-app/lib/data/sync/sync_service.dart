@@ -522,6 +522,7 @@ class SyncService extends ChangeNotifier {
   Future<void> ensureSession() => _ensureSession();
 
   Map<String, dynamic> _normalPayload(NormalRecord r) => {
+    'incidentId': r.incidentId,
     'name': r.name,
     'age': r.age,
     'photoUrl': r.photoUrl,
@@ -555,6 +556,7 @@ class SyncService extends ChangeNotifier {
   };
 
   Map<String, dynamic> _criticalPayload(CriticalRecord r) => {
+    'incidentId': r.incidentId,
     'name': r.name,
     'age': r.age,
     'photoUrl': r.photoUrl,

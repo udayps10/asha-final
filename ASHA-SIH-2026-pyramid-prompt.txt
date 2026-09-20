@@ -1,0 +1,47 @@
+Use case: infographic-diagram. Create a premium SIH 2026 presentation central pyramid infographic for ASHA — Disaster Reunification Network. ONLY the diagram on pure white, no external title. Near-square compact asset to insert into middle of a 16:9 slide with other content beside it. High resolution crisp typography.
+
+Seven stacked rounded trapezoid tiers, strictly progressively narrower from bottom to top, centered and perfectly aligned, compact vertical spacing. Use a gently tapering pyramid so upper tiers retain ample width for text. Apex is a rounded pointed cap, the strongest green focal point, with ONE small elegant abstract family/reunification line icon inside. No other human illustrations. Bold upward arrows in the small white gaps between all tiers. Flat premium vector-like corporate design, minimal subtle depth, saffron orange, Indian green, white/light tints, dark navy text on light and orange tiers, white text on deep green. Strong bold uppercase headings; medium taglines; smaller but legible detail lines, sensibly wrapped and centered within each tier. ALL text exact. Do not print level numbers or BASE / FOUNDATION labels.
+
+TOP TO BOTTOM exact contents:
+Apex, rich green:
+REUNIFICATION
+FIND → MATCH → VERIFY → RECONNECT
+
+Next, very pale green with green border/accent:
+AI REUNIFICATION MATCHING
+Smarter Search → Better Matches
+High-Recall Candidate Retrieval →
+Text + Image + Face Similarity → Ranked Candidates
+
+Next, white/light warm tier with orange edge:
+SEARCH
+Find Your Missing Person
+Name | Age | Location | Details | Optional Photograph
+
+Next, strong saffron orange:
+USER SOS
+Your Call → Official Response
+SOS from App | GPS Location + Message |
+Authenticated Backend | Response Tracking
+
+Next, lighter saffron orange:
+EMERGENCY ALERTS
+Stay Informed. Stay Prepared.
+Government Alerts | Severity | Location Relevance | Offline Access
+
+Next, green:
+SAFETY MAP
+Know Where To Go
+Disaster Zones | Red / Yellow / Green |
+Nearest Verified Camp | Live Location
+
+Bottom widest foundation, pale green with strong green edge:
+OFFLINE CONTINUITY
+Always Accessible. Even Without Network.
+Drift + SQLite | Local Cache | Sync Queue
+
+Below foundation one thin professional banner, exactly:
+ASHA CONNECTS THE JOURNEY
+CRISIS → SAFETY → RESPONSE → SOS → SEARCH → AI MATCH → REUNITE
+
+Make heading hierarchy understandable in 2–3 seconds, bottom upward through safety, alerts, SOS, search, AI matching, reunification. Preserve all text, no additions. No side panels, photographs, paragraphs, landscape, background illustrations, decorative clutter, outside explanations, flags, or additional icons. The seven-tier pyramid and thin bottom banner fill asset with modest clean white margins. Fit text carefully without clipping.

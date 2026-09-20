@@ -21,6 +21,8 @@ public class UserSos {
     private String message;
     @Column(nullable = false, length = 32)
     private String status;
+    @Column(name = "assigned_officer_uid", length = 128)
+    private String assignedOfficerUid;
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
     @Column(name = "received_at", nullable = false)
@@ -53,6 +55,10 @@ public class UserSos {
     public void setMessage(String message) { this.message = message; }
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+    public String getAssignedOfficerUid() { return assignedOfficerUid; }
+    public void setAssignedOfficerUid(String assignedOfficerUid) {
+        this.assignedOfficerUid = assignedOfficerUid;
+    }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
     public LocalDateTime getReceivedAt() { return receivedAt; }

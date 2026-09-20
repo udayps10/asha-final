@@ -1,5 +1,6 @@
 package com.aasha.web.service;
-
+import com.aasha.web.repository.UserRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import com.aasha.web.dto.SosRequest;
 import com.aasha.web.dto.SosResponse;
 import com.aasha.web.dto.SosStatusRequest;
@@ -8,11 +9,41 @@ import com.aasha.web.repository.UserSosRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-
 @Service
 public class UserSosService {
+    @Autowired
+    private UserRepository userRepository;
     private final UserSosRepository repository;
+    public SosResponse assignOfficer(String sosId, String officerUid) {
+        if (officerUid == null || officerUid.isBlank()) {
+            throw new IllegalArgumentException("Officer ID is required");
+        }
 
+        var sos = repository.findById(sosId)
+                .orElseThrow(() -> new SosNotFoundException(sosId));
+
+        var officer = userRepository.findById(officerUid.trim())
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Officer not found"));
+
+        if (!"official".equalsIgnoreCase(officer.getRole())
+                || !Boolean.TRUE.equals(officer.getApproved())) {
+            throw new IllegalArgumentException(
+                    "Select an approved official"
+            );
+        }
+
+        if ("RESOLVED".equals(sos.getStatus())
+                || "CANCELLED".equals(sos.getStatus())) {
+            throw new IllegalArgumentException(
+                    "Cannot assign a closed SOS"
+            );
+        }
+
+        sos.setAssignedOfficerUid(officer.getUid());
+
+        return SosResponse.from(repository.save(sos));
+    }
     public UserSosService(UserSosRepository repository) {
         this.repository = repository;
     }

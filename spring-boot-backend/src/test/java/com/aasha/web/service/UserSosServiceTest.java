@@ -19,7 +19,13 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class UserSosServiceTest {
     @Mock UserSosRepository repository;
+    @Mock com.aasha.web.repository.UserRepository userRepository;
     @InjectMocks UserSosService service;
+
+    @org.junit.jupiter.api.BeforeEach
+    void injectFieldDependency() {
+        org.springframework.test.util.ReflectionTestUtils.setField(service, "userRepository", userRepository);
+    }
 
     @Test
     void bindsAuthenticatedUserAndSetsReceivedStatus() {
@@ -101,5 +107,29 @@ class UserSosServiceTest {
         sos.setAccuracy(8.0);
         sos.setStatus("RECEIVED");
         return sos;
+    }
+
+    @Test void assignsApprovedOfficialAndReturnsAssignment() {
+        UserSos sos = saved("owner"); sos.setStatus("RECEIVED");
+        var officer = new com.aasha.web.entity.AppUser(); officer.setUid("official"); officer.setRole("official"); officer.setApproved(true);
+        when(repository.findById("sos-1")).thenReturn(Optional.of(sos));
+        when(userRepository.findById("official")).thenReturn(Optional.of(officer));
+        when(repository.save(any())).thenAnswer(i -> i.getArgument(0));
+        assertEquals("official", service.assignOfficer("sos-1", "official").assignedOfficerUid());
+        assertEquals("RECEIVED", sos.getStatus());
+    }
+    @Test void rejectsUnapprovedOfficerAndClosedSos() {
+        UserSos sos = saved("owner"); sos.setStatus("RECEIVED");
+        var officer = new com.aasha.web.entity.AppUser(); officer.setRole("official"); officer.setApproved(false);
+        when(repository.findById("sos-1")).thenReturn(Optional.of(sos));
+        when(userRepository.findById("official")).thenReturn(Optional.of(officer));
+        assertThrows(IllegalArgumentException.class, () -> service.assignOfficer("sos-1", "official"));
+        officer.setApproved(true); sos.setStatus("RESOLVED");
+        assertThrows(IllegalArgumentException.class, () -> service.assignOfficer("sos-1", "official"));
+        org.mockito.Mockito.verify(repository, org.mockito.Mockito.never()).save(any());
+    }
+    @Test void rejectsMissingOfficerId() {
+        assertThrows(IllegalArgumentException.class, () -> service.assignOfficer("sos-1", null));
+        org.mockito.Mockito.verifyNoInteractions(repository, userRepository);
     }
 }

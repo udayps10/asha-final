@@ -99,10 +99,25 @@ class UserSosControllerTest {
                 .andExpect(status().isForbidden());
             }
 
+    @Test void anonymousCannotAssign() throws Exception {
+        mockMvc.perform(patch("/api/sos/sos-1/assign").contentType(MediaType.APPLICATION_JSON)
+            .content("{\"officerUid\":\"official\"}")).andExpect(status().isUnauthorized());
+    }
+    @Test @WithMockUser(roles="USER") void citizenCannotAssign() throws Exception {
+        mockMvc.perform(patch("/api/sos/sos-1/assign").contentType(MediaType.APPLICATION_JSON)
+            .content("{\"officerUid\":\"official\"}")).andExpect(status().isForbidden());
+    }
+    @Test @WithMockUser(roles="OFFICIAL") void officialCanAssign() throws Exception {
+        when(service.assignOfficer("sos-1", "official")).thenReturn(response());
+        mockMvc.perform(patch("/api/sos/sos-1/assign").contentType(MediaType.APPLICATION_JSON)
+            .content("{\"officerUid\":\"official\"}")).andExpect(status().isOk());
+        org.mockito.Mockito.verify(service).assignOfficer("sos-1", "official");
+    }
+
     private SosResponse response() {
         return new SosResponse("sos-1", "user-1", 19.1, 72.9, 8.0,
                 "Need help", "RECEIVED", LocalDateTime.now(), LocalDateTime.now(),
-                LocalDateTime.now());
+                LocalDateTime.now(), null);
     }
 
     private String validJson() {

@@ -65,6 +65,13 @@ public class UserSosController {
         return ResponseEntity.ok(service.updateStatus(id, request));
     }
 
+    @PatchMapping("/{id}/assign")
+    @PreAuthorize("hasRole('OFFICIAL')")
+    public ResponseEntity<SosResponse> assignOfficer(@PathVariable String id,
+            @RequestBody Map<String, String> body) {
+        return ResponseEntity.ok(service.assignOfficer(id, body.get("officerUid")));
+    }
+
     @ExceptionHandler({IllegalArgumentException.class})
     public ResponseEntity<Map<String, String>> badRequest(IllegalArgumentException exception) {
         return ResponseEntity.badRequest().body(Map.of("error", exception.getMessage()));

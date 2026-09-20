@@ -81,6 +81,7 @@ public class CriticalRecord {
     public String getId() { return id; }
     public void setId(String id) { this.id = id; }
     public String getIncidentId() { return incidentId; }
+    @com.fasterxml.jackson.annotation.JsonAlias("incident_id")
     public void setIncidentId(String value) { incidentId = value; }
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
