@@ -8,4 +8,5 @@ public interface UserSosRepository extends JpaRepository<UserSos, String> {
     List<UserSos> findByUserUidOrderByCreatedAtDesc(String userUid);
     List<UserSos> findByStatusOrderByCreatedAtDesc(String status);
     List<UserSos> findAllByOrderByCreatedAtDesc();
+    long countByStatus(String status);
 }
