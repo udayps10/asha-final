@@ -9,6 +9,11 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
+import java.util.Map;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/api/incidents")
@@ -26,5 +31,41 @@ public class IncidentController {
     public ResponseEntity<IncidentResponse> getById(@PathVariable String id) {
         Incident incident = service.requireExisting(id);
         return ResponseEntity.ok(IncidentResponse.from(incident));
+    }
+
+    @GetMapping("/all")
+    @PreAuthorize("@headOfficialAuthorization.isHeadOfficial(authentication)")
+    public ResponseEntity<List<IncidentResponse>> allIncidents() {
+        return ResponseEntity.ok(service.allIncidents());
+    }
+
+    @PostMapping
+    @PreAuthorize("@headOfficialAuthorization.isHeadOfficial(authentication)")
+    public ResponseEntity<IncidentResponse> create(@RequestBody Incident request, Authentication authentication) {
+        return ResponseEntity.status(201).body(service.createIncident(request, authentication.getName()));
+    }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("@headOfficialAuthorization.isHeadOfficial(authentication)")
+    public ResponseEntity<IncidentResponse> update(@PathVariable String id, @RequestBody Incident request) {
+        return ResponseEntity.ok(service.updateIncident(id, request));
+    }
+
+    @PatchMapping("/{id}/active")
+    @PreAuthorize("@headOfficialAuthorization.isHeadOfficial(authentication)")
+    public ResponseEntity<IncidentResponse> setActive(@PathVariable String id, @RequestBody Map<String, Object> body) {
+        if (!(body.get("active") instanceof Boolean active))
+            throw new IllegalArgumentException("active must be true or false");
+        return ResponseEntity.ok(service.setActive(id, active));
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<Map<String, String>> invalidRequest(IllegalArgumentException exception) {
+        return ResponseEntity.badRequest().body(Map.of("error", exception.getMessage()));
+    }
+
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<Map<String, String>> missingIncident(ResponseStatusException exception) {
+        return ResponseEntity.status(exception.getStatusCode()).body(Map.of("error", exception.getReason()));
     }
 }
